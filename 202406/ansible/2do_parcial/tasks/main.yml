@@ -1,0 +1,27 @@
+
+  - name: "Parcial"
+    hosts: all
+    become: true
+
+    tasks:
+    - name: "Crear estructura de directorios"
+      command: mkdir -p /tmp/2do_parcial/alumno /tmp/2do_parcial/equipo
+
+    - name: "Generar archivo de datos del alumno"
+      template:
+        src: ./datos_alumno.txt.j2
+        dest: /tmp/2do_parcial/alumno/datos_alumno.txt
+
+    - name: "Generar archivo de datos del equipo"
+      template:
+        src: ./datos_equipo.txt.j2
+        dest: /tmp/2do_parcial/equipo/datos_equipo.txt
+
+    - name: "Configurar sudoers para el grupo 2PSupervisores sin password"
+      lineinfile:
+        path: /etc/sudoers
+        state: present
+        regexp: '^%2PSupervisores'
+        line: '%2PSupervisores ALL=(ALL) NOPASSWD: ALL'
+        validate: '/usr/sbin/visudo -cf %s'
+
